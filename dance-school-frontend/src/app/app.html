@@ -1,0 +1,31 @@
+<header class="site-header">
+  <div class="container header-content">
+    <a class="brand" routerLink="/" aria-label="Школа танцев — главная">
+      <img src="logo.svg" width="44" height="44" alt="">
+      <span>Школа танцев</span>
+    </a>
+
+    <nav aria-label="Основное меню">
+      <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }"
+         ariaCurrentWhenActive="page">Команды</a>
+      <a routerLink="/teachers" routerLinkActive="active-link" ariaCurrentWhenActive="page">Преподаватели</a>
+      <a routerLink="/tariffs" routerLinkActive="active-link" ariaCurrentWhenActive="page">Тарифы</a>
+
+      @if (auth.session(); as session) {
+        <a routerLink="/cabinet" routerLinkActive="active-link" ariaCurrentWhenActive="page"
+           [attr.aria-label]="session.account.login + ' — личный кабинет'">{{ session.account.login }}</a>
+        <button type="button" class="login-link" (click)="logout()">Выйти</button>
+      } @else {
+        <a routerLink="/login" class="login-link">Войти</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main class="container site-main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">Школа танцев</div>
+</footer>

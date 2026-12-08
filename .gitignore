@@ -483,3 +483,22 @@ $RECYCLE.BIN/
 
 # Client-side libraries (restored via LibMan / NuGet)
 **/wwwroot/lib/
+
+# Angular
+**/node_modules/
+**/.angular/
+**/dist/
+
+# .NET
+**/bin/
+**/obj/
+
+# Локальные настройки IDE
+.vs/
+*.user
+*.suo
+
+# Локальные переменные окружения
+.env
+.env.*
+!.env.example

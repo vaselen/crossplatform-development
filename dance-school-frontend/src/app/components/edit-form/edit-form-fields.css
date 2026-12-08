@@ -1,0 +1,38 @@
+.edit-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.edit-form-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.edit-form-fields dt {
+  font-weight: 600;
+}
+
+.edit-form-fields dd {
+  margin: 4px 0 0;
+}
+
+.edit-form-fields input,
+.edit-form-fields select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d5c1e0;
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+}

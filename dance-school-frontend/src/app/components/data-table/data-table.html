@@ -1,0 +1,58 @@
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        @for (column of columns(); track column[0]) {
+          <th scope="col"
+                [attr.aria-sort]="sortColumn() === column[0] ? (ascending() ? 'ascending' : 'descending') : null">
+            @if (sortableColumns().includes(column[0])) {
+                <button type="button" class="sort-button" (click)="sortChange.emit(column[0])">
+                {{ column[1] }}
+                @if (sortColumn() === column[0]) {
+                    <span aria-hidden="true">{{ ascending() ? '↑' : '↓' }}</span>
+                }
+                </button>
+            } @else {
+                {{ column[1] }}
+            }
+          </th>
+        }
+        @if (editable()) {
+          <th scope="col">Действия</th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track row['id'] ?? row) {
+        <tr>
+          @for (column of columns(); track column[0]) {
+            <td>
+              @if (column[2] === 'date') {
+                {{ (row[column[0]] | date:'dd.MM.yyyy') ?? '—' }}
+              } @else {
+                {{ row[column[0]] ?? '—' }}
+              }
+            </td>
+          }
+          @if (editable()) {
+            <td>
+              @if (row['id']; as id) {
+                @if (editIds()?.has(id) ?? true) {
+                  <button type="button" class="edit-button" [class.danger-action]="dangerAction()"
+                          [disabled]="editDisabled()"
+                          [attr.aria-label]="row['name']
+                            ? editLabel() + ' «' + row['name'] + '»'
+                            : editLabel()"
+                          (click)="rowEdit.emit(id)">
+                    {{ editLabel() }}
+                  </button>
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

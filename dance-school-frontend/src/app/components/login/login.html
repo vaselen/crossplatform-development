@@ -1,0 +1,60 @@
+<section class="login-page" aria-labelledby="login-title">
+  <h1 id="login-title">Вход в личный кабинет</h1>
+
+  <form class="login-form" #loginForm="ngForm" (ngSubmit)="login(loginForm)" novalidate>
+    <div class="form-field">
+      <label for="login">Логин</label>
+      <input
+        id="login"
+        name="login"
+        type="text"
+        autocomplete="username"
+        required
+        maxlength="100"
+        pattern=".*\S.*"
+        [(ngModel)]="credentials.login"
+        #loginField="ngModel"
+      >
+
+      @if (loginField.invalid && (loginField.touched || loginForm.submitted)) {
+        <p class="field-error">
+          @if (loginField.hasError('maxlength')) {
+            Логин должен содержать не более 100 символов.
+          } @else {
+            Введите логин.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">Пароль</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        pattern=".*\S.*"
+        [(ngModel)]="credentials.password"
+        #passwordField="ngModel"
+      >
+
+      @if (passwordField.invalid && (passwordField.touched || loginForm.submitted)) {
+        <p class="field-error">Введите пароль.</p>
+      }
+    </div>
+
+    @if (errorMessage()) {
+        <p class="field-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Входим…' : 'Войти' }}
+    </button>
+  </form>
+  
+  <p class="register-link">
+    Нет аккаунта? <a routerLink="/register">Зарегистрироваться как ученик</a>
+  </p>
+</section>

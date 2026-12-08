@@ -1,0 +1,57 @@
+<form #form="ngForm" (ngSubmit)="save(form)">
+  <app-edit-form
+    [title]="ownProfile() ? 'Редактирование профиля' : (student() ? 'Редактирование ученика' : 'Новый ученик')"
+    [pendingAction]="pendingAction()"
+    [saveDisabled]="form.invalid === true || birthDateInvalid || phoneFormatInvalid"
+    [deleteLabel]="student() && !ownProfile() ? 'Удалить ученика' : null"
+    [errorMessage]="errorMessage()"
+    (cancelled)="cancelled.emit()"
+    (deleteRequested)="deleteStudent()"
+  >
+    <fieldset class="edit-form-fields" [disabled]="pendingAction() !== null">
+      <label>
+        Фамилия
+        <input name="lastName" required pattern=".*\S.*" autocomplete="family-name"
+               [(ngModel)]="draft.lastName" #lastName="ngModel">
+        @if (lastName.invalid && lastName.touched) {
+          <small>Введите фамилию.</small>
+        }
+      </label>
+
+      <label>
+        Имя
+        <input name="firstName" required pattern=".*\S.*" autocomplete="given-name"
+               [(ngModel)]="draft.firstName" #firstName="ngModel">
+        @if (firstName.invalid && firstName.touched) {
+          <small>Введите имя.</small>
+        }
+      </label>
+
+      <label>
+        Отчество (необязательно)
+        <input name="middleName" autocomplete="additional-name" [(ngModel)]="draft.middleName">
+      </label>
+
+      <label>
+        Дата рождения
+        <input name="dateOfBirth" type="date" required min="0001-01-02" [attr.max]="today"
+               [(ngModel)]="draft.dateOfBirth" #dateOfBirth="ngModel">
+        @if (birthDateInvalid || (dateOfBirth.invalid && dateOfBirth.touched)) {
+          <small>Введите корректную дату рождения. Она не может быть в будущем.</small>
+        }
+      </label>
+
+      <label>
+        Телефон (необязательно)
+        <input name="phone" type="tel" maxlength="20" autocomplete="tel" [(ngModel)]="draft.phone"
+               #phone="ngModel" [attr.aria-invalid]="phone.invalid || phoneFormatInvalid ? 'true' : null"
+               [attr.aria-describedby]="phone.invalid || phoneFormatInvalid ? 'student-phone-help' : null">
+        @if (phone.invalid) {
+          <small id="student-phone-help">Введите телефон длиной до 20 символов.</small>
+        } @else if (phoneFormatInvalid) {
+          <small id="student-phone-help">Введите номер из 10–15 цифр. Можно использовать + в начале, пробелы, скобки и дефисы.</small>
+        }
+      </label>
+    </fieldset>
+  </app-edit-form>
+</form>

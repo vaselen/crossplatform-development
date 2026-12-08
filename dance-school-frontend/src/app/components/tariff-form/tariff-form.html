@@ -1,0 +1,51 @@
+<form #form="ngForm" (ngSubmit)="save(form)">
+  <app-edit-form
+    [title]="tariff() ? 'Управление тарифом' : 'Новый тариф'"
+    [pendingAction]="pendingAction()"
+    [showSave]="tariff() === null"
+    [saveDisabled]="form.invalid === true || durationInvalid || priceInvalid"
+    [extraActionLabel]="archiveActionLabel"
+    [deleteLabel]="tariff() ? 'Удалить тариф' : null"
+    [errorMessage]="errorMessage()"
+    (cancelled)="cancelled.emit()"
+    (extraActionRequested)="changeArchiveStatus()"
+    (deleteRequested)="deleteTariff()"
+  >
+    @if (tariff(); as current) {
+      <dl class="edit-form-fields">
+        <div>
+          <dt>Продолжительность, дней</dt>
+          <dd>{{ current.durationDays }}</dd>
+        </div>
+        <div>
+          <dt>Цена</dt>
+          <dd>{{ formattedPrice() }}</dd>
+        </div>
+        <div>
+          <dt>Статус</dt>
+          <dd>{{ current.isArchive ? 'В архиве' : 'Действует' }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <fieldset class="edit-form-fields" [disabled]="pendingAction() !== null">
+        <label>
+          Продолжительность, дней
+          <input name="durationDays" type="number" required min="1" [max]="maxDuration" step="1"
+                 [(ngModel)]="durationDays" #durationField="ngModel">
+          @if (durationInvalid || (durationField.invalid && durationField.touched)) {
+            <small>Введите целое число от 1 до 2 147 483 647.</small>
+          }
+        </label>
+
+        <label>
+          Цена
+          <input name="price" type="number" required min="0" [max]="maxPrice" step="0.01"
+                 [(ngModel)]="price" #priceField="ngModel">
+          @if (priceInvalid || (priceField.invalid && priceField.touched)) {
+            <small>Введите цену от 0 до 99 999 999,99, до двух знаков после запятой.</small>
+          }
+        </label>
+      </fieldset>
+    }
+  </app-edit-form>
+</form>

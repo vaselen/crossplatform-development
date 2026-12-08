@@ -1,0 +1,98 @@
+<section class="hero">
+  <h1>Познай мир танцев вместе с нашей школой</h1>
+</section>
+
+<section class="catalog" aria-labelledby="catalog-title">
+  <div class="catalog-heading">
+    <h2 id="catalog-title">Команды</h2>
+
+    <div class="view-switch">
+      <button type="button" [attr.aria-pressed]="view() === 'cards'" (click)="view.set('cards')">
+        Карточки
+      </button>
+      <button type="button" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')">
+        Таблица
+      </button>
+    </div>
+  </div>
+
+  @if (showingSavedData() && !loading()) {
+    <p class="catalog-offline-notice" role="status">Показан сохранённый каталог. Количество свободных мест могло измениться.</p>
+  }
+
+  <div class="catalog-toolbar">
+    <input
+      type="search"
+      aria-label="Поиск по названию"
+      placeholder="Поиск по названию"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    >
+    <button type="button" [attr.aria-expanded]="filtersOpen()"
+            (click)="filtersOpen.update(open => !open)">
+      Фильтры @if (filterCount() > 0) { ({{ filterCount() }}) }
+    </button>
+  </div>
+
+  @if (filtersOpen()) {
+    <form class="filter-panel" #filterForm="ngForm" (ngSubmit)="applyFilters()">
+      <label>
+        Преподаватель
+        <select class="styled-select" name="teacherId" [(ngModel)]="teacherId">
+          <option [ngValue]="null">Все преподаватели</option>
+          @for (teacher of teachers(); track teacher.teacherId) {
+            <option [ngValue]="teacher.teacherId">
+              {{ teacher.lastName }} {{ teacher.firstName }} {{ teacher.middleName }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Возраст ученика
+        <input type="number" name="age" min="0" max="2147483647" step="1"
+               pattern="[0-9]+" [(ngModel)]="age" #ageField="ngModel">
+        @if (ageField.invalid) {
+          <small>Введи целый неотрицательный возраст.</small>
+        }
+      </label>
+
+      <label class="available-filter">
+        <input type="checkbox" name="onlyAvailable" [(ngModel)]="onlyAvailable">
+        Только со свободными местами
+      </label>
+
+      <button type="submit" [disabled]="loading() || filterForm.invalid">Применить</button>
+      <button type="button" [disabled]="loading()" (click)="resetFilters()">Сбросить фильтры</button>
+    </form>
+  }
+
+  @if (loading()) {
+    <p role="status">Загружаем команды…</p>
+  } @else if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+  } @else if (visibleTeams().length === 0) {
+    <p>Команды не найдены.</p>
+  } @else if (view() === 'table') {
+    <app-data-table
+      class="framed"
+      [rows]="tableRows()"
+      [columns]="tableColumns"
+      [sortableColumns]="['name', 'freeSlots']"
+      [sortColumn]="sortColumn()"
+      [ascending]="ascending()"
+      (sortChange)="sortBy($event)"
+    />
+  } @else {
+    <div class="catalog-grid">
+      @for (card of cardItems(); track card.id) {
+        <app-data-card
+          [heading]="card.heading"
+          [fields]="card.fields"
+          [status]="card.status"
+          [details]="card.details"
+        />
+      }
+    </div>
+  }
+</section>

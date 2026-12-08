@@ -1,0 +1,71 @@
+<form #form="ngForm" (ngSubmit)="save(form)">
+  <app-edit-form
+    [title]="team() ? 'Редактирование команды' : 'Новая команда'"
+    [pendingAction]="pendingAction()"
+    [saveDisabled]="loadingTeachers() || teachers().length === 0 || form.invalid === true || ageRangeInvalid"
+    [deleteLabel]="team() ? 'Удалить команду' : null"
+    [errorMessage]="errorMessage()"
+    (cancelled)="cancelled.emit()"
+    (deleteRequested)="deleteTeam()"
+  >
+    <fieldset class="edit-form-fields" [disabled]="pendingAction() !== null">
+      <label>
+        Название
+        <input type="text" name="name" required [(ngModel)]="draft.name">
+      </label>
+
+      <label>
+        Преподаватель
+        <select class="styled-select" name="teacherId" required [(ngModel)]="draft.teacherId">
+          <option [ngValue]="null" disabled hidden>Выберите преподавателя</option>
+          @for (teacher of teachers(); track teacher.teacherId) {
+            <option [ngValue]="teacher.teacherId">
+              {{ teacher.lastName }} {{ teacher.firstName }} {{ teacher.middleName }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Возраст от
+        <input type="number" name="minAge" required min="0" max="2147483647" step="1"
+               pattern="[0-9]+" [(ngModel)]="draft.minAge" #minAgeField="ngModel">
+        @if (minAgeField.invalid && (minAgeField.dirty || minAgeField.touched)) {
+          <small>Введите целый неотрицательный возраст.</small>
+        }
+      </label>
+
+      <label>
+        Возраст до
+        <input type="number" name="maxAge" required min="0" max="2147483647" step="1"
+               pattern="[0-9]+" [(ngModel)]="draft.maxAge" #maxAgeField="ngModel">
+        @if (maxAgeField.invalid && (maxAgeField.dirty || maxAgeField.touched)) {
+          <small>Введите целый неотрицательный возраст.</small>
+        } @else if (minAgeField.valid && maxAgeField.valid && ageRangeInvalid) {
+          <small>Возраст «до» должен быть не меньше возраста «от».</small>
+        }
+      </label>
+
+      <label>
+        Вместимость
+        <input type="number" name="maxStudents" required min="1" max="2147483647" step="1"
+               pattern="[0-9]+" [(ngModel)]="draft.maxStudents" #maxStudentsField="ngModel">
+        @if (maxStudentsField.invalid && (maxStudentsField.dirty || maxStudentsField.touched)) {
+          <small>Введите целое число от 1.</small>
+        }
+      </label>
+    </fieldset>
+
+    <ng-container form-status>
+      @if (!errorMessage()) {
+        @if (loadingTeachers()) {
+          <p role="status">Загружаем преподавателей…</p>
+        } @else if (teachersLoadFailed()) {
+          <p role="alert">Не удалось загрузить список преподавателей.</p>
+        } @else if (teachers().length === 0) {
+          <p>Список преподавателей пуст.</p>
+        }
+      }
+    </ng-container>
+  </app-edit-form>
+</form>

@@ -1,0 +1,76 @@
+:root {
+  --page-background: #fbf7fd;
+  --lavender: #f0e4fa;
+  --pink: #f6d6e6;
+  --purple: #66358a;
+  --text: #301a3a;
+  --danger-border: #b54568;
+  --danger-text: #962647;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.styled-select {
+  cursor: pointer;
+}
+
+.styled-select:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+@supports (appearance: base-select) {
+  .styled-select,
+  .styled-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .styled-select::picker-icon {
+    color: var(--purple);
+  }
+
+  .styled-select::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid #d5c1e0;
+    border-radius: 10px;
+    background: white;
+    color: var(--text);
+    box-shadow: 0 8px 20px rgb(102 53 138 / 15%);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+  }
+
+  .styled-select option {
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+
+  .styled-select option:focus {
+    background: transparent;
+  }
+
+  .styled-select option:hover {
+    background: var(--lavender);
+  }
+
+  .filter-panel .styled-select option:checked {
+    background: var(--pink);
+  }
+}

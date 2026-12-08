@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.data-card {
+  padding: 20px;
+  border: 1px solid var(--lavender);
+  border-radius: 16px;
+  background: white;
+}
+
+.data-card h3 {
+  margin: 0 0 8px;
+}
+
+.data-card p {
+  margin: 8px 0;
+}
+
+.card-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--lavender);
+}
+
+.card-status.pink {
+  background: var(--pink);
+}
+
+.card-details {
+  margin-top: 8px;
+}
+
+.card-details summary {
+  cursor: pointer;
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.details-open,
+.card-details[open] .details-closed {
+  display: none;
+}
+
+.card-details[open] .details-open {
+  display: inline;
+}

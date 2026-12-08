@@ -1,0 +1,41 @@
+<section class="hero">
+  <h1>Познай мир танцев вместе с нашей школой</h1>
+</section>
+
+<section class="catalog" aria-labelledby="catalog-list-title">
+  <div class="catalog-heading">
+    <h2 id="catalog-list-title">{{ title }}</h2>
+
+    <div class="view-switch" role="group" aria-label="Вид каталога">
+      <button type="button" [attr.aria-pressed]="view() === 'cards'" (click)="view.set('cards')">
+        Карточки
+      </button>
+      <button type="button" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')">
+        Таблица
+      </button>
+    </div>
+  </div>
+
+  @if (showingSavedData() && !loading()) {
+    <p class="catalog-offline-notice" role="status">Показаны сохранённые данные. Для обновления нужен доступ к серверу.</p>
+  }
+
+  @if (loading()) {
+    <p role="status">{{ isTeachers ? 'Загружаем преподавателей…' : 'Загружаем тарифы…' }}</p>
+  } @else if (errorMessage(); as message) {
+    <p role="alert">{{ message }}</p>
+  } @else if (entries().length === 0) {
+    <p>{{ isTeachers ? 'Преподаватели не найдены.' : 'Нет действующих тарифов.' }}</p>
+  } @else if (view() === 'table') {
+    <app-data-table class="framed" [rows]="entries()" [columns]="columns" />
+  } @else {
+    <div class="catalog-grid">
+      @for (entry of entries(); track entry.id) {
+        <app-data-card
+          [heading]="entry.heading"
+          [fields]="[{ label: valueLabel, value: entry.value }]"
+        />
+      }
+    </div>
+  }
+</section>

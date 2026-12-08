@@ -1,0 +1,31 @@
+<h3>{{ title() }}</h3>
+
+<ng-content></ng-content>
+
+@if (errorMessage(); as message) {
+  <p role="alert">{{ message }}</p>
+}
+<ng-content select="[form-status]"></ng-content>
+
+<div class="edit-form-actions">
+  @if (showSave()) {
+    <button class="save-button" type="submit" [disabled]="pendingAction() !== null || saveDisabled()">
+      {{ pendingAction() === 'save' ? 'Сохраняем…' : saveLabel() }}
+    </button>
+  }
+  @if (extraActionLabel(); as label) {
+    <button class="save-button" type="button" [disabled]="pendingAction() !== null"
+            (click)="extraActionRequested.emit()">
+      {{ label }}
+    </button>
+  }
+  <button type="button" [disabled]="pendingAction() !== null" (click)="cancelled.emit()">
+    Отмена
+  </button>
+  @if (deleteLabel(); as label) {
+    <button class="delete-button" type="button"
+            [disabled]="pendingAction() !== null" (click)="deleteRequested.emit()">
+      {{ pendingAction() === 'delete' ? 'Удаляем…' : label }}
+    </button>
+  }
+</div>

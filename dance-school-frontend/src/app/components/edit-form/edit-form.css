@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lavender);
+}
+
+h3 {
+  margin: 0 0 12px;
+}
+
+.edit-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button {
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d5c1e0;
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.save-button {
+  background: var(--purple);
+  color: white;
+}
+
+.delete-button {
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.delete-button:hover:not(:disabled) {
+  background: var(--pink);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -1,0 +1,68 @@
+<form #form="ngForm" (ngSubmit)="save(form)">
+  <app-edit-form
+    [title]="account() ? 'Редактирование аккаунта' : 'Новый аккаунт'"
+    [pendingAction]="pendingAction()"
+    [saveDisabled]="form.invalid === true || profileUnavailable"
+    [deleteLabel]="account() ? 'Удалить аккаунт' : null"
+    [errorMessage]="errorMessage()"
+    (cancelled)="cancelled.emit()"
+    (deleteRequested)="deleteAccount()"
+  >
+    <fieldset class="edit-form-fields" [disabled]="pendingAction() !== null">
+      <label>
+        Логин
+        <input name="login" required maxlength="100" pattern=".*\S.*" autocomplete="off"
+               [(ngModel)]="login" #loginField="ngModel">
+        @if (loginField.invalid && loginField.touched) {
+          <small>Введите логин длиной до 100 символов.</small>
+        }
+      </label>
+
+      @if (account() === null) {
+        <label>
+          Пароль
+          <input name="password" type="password" required minlength="8" pattern=".*\S.*"
+                 autocomplete="new-password" [(ngModel)]="password" #passwordField="ngModel">
+          @if (passwordField.invalid && passwordField.touched) {
+            <small>Введите пароль длиной от 8 символов.</small>
+          }
+        </label>
+      }
+
+      <label>
+        Роль
+        <select class="styled-select" name="role" required [ngModel]="role" (ngModelChange)="selectRole($event)">
+          <option [ngValue]="null" disabled hidden>Выберите роль</option>
+          <option [ngValue]="'Student'">Ученик</option>
+          <option [ngValue]="'Teacher'">Преподаватель</option>
+          <option [ngValue]="'Admin'">Администратор</option>
+        </select>
+      </label>
+
+      @if (needsProfile) {
+        <label>
+          {{ role === 'Student' ? 'Ученик' : 'Преподаватель' }}
+          <select class="styled-select" name="profileId" required [(ngModel)]="profileId"
+                  [disabled]="loadingProfiles() || profiles.length === 0">
+            <option [ngValue]="null" disabled hidden>Выберите профиль</option>
+            @for (profile of profiles; track profile.id) {
+              <option [ngValue]="profile.id">{{ profile.name }}</option>
+            }
+          </select>
+        </label>
+      }
+    </fieldset>
+
+    <ng-container form-status>
+      @if (needsProfile && !errorMessage()) {
+        @if (loadingProfiles()) {
+          <p role="status">Загружаем профили…</p>
+        } @else if (profilesError(); as message) {
+          <p role="alert">{{ message }}</p>
+        } @else if (profiles.length === 0) {
+          <p>Для этой роли нет профилей без аккаунта.</p>
+        }
+      }
+    </ng-container>
+  </app-edit-form>
+</form>

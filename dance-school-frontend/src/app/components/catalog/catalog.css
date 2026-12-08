@@ -1,0 +1,111 @@
+.hero {
+  padding: 40px 32px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, var(--lavender), var(--pink));
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.hero p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.catalog {
+  margin-top: 32px;
+}
+
+.catalog h2 {
+  margin: 0;
+}
+
+.catalog-offline-notice {
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--lavender);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.catalog-heading,
+.catalog-toolbar,
+.view-switch,
+.filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.catalog-heading,
+.catalog-toolbar,
+.view-switch {
+  align-items: center;
+}
+
+.catalog-heading {
+  justify-content: space-between;
+}
+
+.catalog-toolbar,
+.filter-panel {
+  margin-top: 16px;
+}
+
+.catalog-toolbar input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.catalog button,
+.catalog input:not([type='checkbox']),
+.catalog select {
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d5c1e0;
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+}
+
+.catalog button {
+  cursor: pointer;
+}
+
+.catalog button[aria-pressed='true'] {
+  background: var(--purple);
+  color: white;
+}
+
+.catalog button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.filter-panel {
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lavender);
+}
+
+.filter-panel label {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.filter-panel .available-filter {
+  display: flex;
+  align-items: center;
+}

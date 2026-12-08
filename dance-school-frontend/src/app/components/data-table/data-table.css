@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--lavender);
+  text-align: left;
+}
+
+th {
+  background: var(--lavender);
+}
+
+:host(.framed) .table-wrap {
+  border: 1px solid var(--lavender);
+  border-radius: 12px;
+  background: white;
+}
+
+:host(.framed) th,
+:host(.framed) td {
+  padding: 12px;
+}
+
+.sort-button,
+.edit-button{
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d5c1e0;
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.edit-button.danger-action {
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.edit-button.danger-action:hover:not(:disabled) {
+  background: var(--pink);
+}
+
+.edit-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

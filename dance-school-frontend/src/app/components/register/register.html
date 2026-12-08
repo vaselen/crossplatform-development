@@ -1,0 +1,75 @@
+<section class="register-page" aria-labelledby="register-title">
+  <h1 id="register-title">Регистрация ученика</h1>
+
+  <form class="register-form" #registerForm="ngForm" (ngSubmit)="register(registerForm)" novalidate>
+    <div class="register-fields">
+      <label>
+        Имя
+        <input name="firstName" required pattern=".*\S.*" autocomplete="given-name"
+               [(ngModel)]="data.firstName" #firstNameField="ngModel">
+        @if (firstNameField.invalid && (firstNameField.touched || registerForm.submitted)) {
+          <small class="form-error">Введите имя.</small>
+        }
+      </label>
+
+      <label>
+        Фамилия
+        <input name="lastName" required pattern=".*\S.*" autocomplete="family-name"
+               [(ngModel)]="data.lastName" #lastNameField="ngModel">
+        @if (lastNameField.invalid && (lastNameField.touched || registerForm.submitted)) {
+          <small class="form-error">Введите фамилию.</small>
+        }
+      </label>
+
+      <label>
+        Отчество (необязательно)
+        <input name="middleName" autocomplete="additional-name" [(ngModel)]="data.middleName">
+      </label>
+
+      <label>
+        Дата рождения
+        <input name="dateOfBirth" type="date" required min="0001-01-02" [attr.max]="today"
+               [(ngModel)]="data.dateOfBirth" #birthDateField="ngModel"
+               [class.invalid-date]="birthDateInvalid">
+        @if (birthDateInvalid) {
+          <small class="form-error">Укажите корректную дату рождения. Она не может быть в будущем.</small>
+        } @else if (birthDateField.invalid && (birthDateField.touched || registerForm.submitted)) {
+          <small class="form-error">Укажите дату рождения.</small>
+        }
+      </label>
+
+      <label>
+        Телефон (необязательно)
+        <input name="phone" type="tel" maxlength="20" autocomplete="tel" [(ngModel)]="data.phone">
+      </label>
+
+      <label>
+        Логин
+        <input name="login" required maxlength="100" pattern=".*\S.*" autocomplete="username"
+               [(ngModel)]="data.login" #loginField="ngModel">
+        @if (loginField.invalid && (loginField.touched || registerForm.submitted)) {
+          <small class="form-error">Введите логин до 100 символов.</small>
+        }
+      </label>
+
+      <label class="full-width">
+        Пароль
+        <input name="password" type="password" required minlength="8" pattern=".*\S.*"
+               autocomplete="new-password" [(ngModel)]="data.password" #passwordField="ngModel">
+        @if (passwordField.invalid && (passwordField.touched || registerForm.submitted)) {
+          <small class="form-error">Введите пароль не короче 8 символов.</small>
+        }
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Регистрируем…' : 'Зарегистрироваться' }}
+    </button>
+  </form>
+
+  <p class="login-link">Уже есть аккаунт? <a routerLink="/login">Войти</a></p>
+</section>

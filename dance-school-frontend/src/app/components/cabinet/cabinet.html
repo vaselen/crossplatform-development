@@ -1,0 +1,192 @@
+@if (cabinet; as page) {
+  <section class="cabinet" aria-labelledby="cabinet-title">
+<div class="cabinet-heading">
+    <h1 id="cabinet-title">{{ page.title }}</h1>
+  </div>
+
+  <div class="cabinet-layout">
+    <div class="cabinet-sidebar" [class.is-collapsed]="!menuOpen()">
+      <button type="button" class="menu-toggle"
+              [attr.aria-label]="menuOpen() ? 'Свернуть меню' : 'Открыть меню'"
+              [attr.aria-expanded]="menuOpen()"
+              aria-controls="cabinet-menu"
+              (click)="menuOpen.update(open => !open)">
+        <span aria-hidden="true">{{ menuOpen() ? '‹' : '›' }}</span>
+      </button>
+
+      <nav id="cabinet-menu" class="cabinet-menu" aria-label="Разделы кабинета"
+          [hidden]="!menuOpen()">
+        @for (section of page.sections; track section.url) {
+          <button type="button" [attr.aria-pressed]="activeSection()?.url === section.url"
+                  (click)="openSection(section)">
+            {{ section.title }}
+          </button>
+        }
+      </nav>
+    </div>
+
+      @if (activeSection(); as section) {
+        @let isSubscriptions = section.editableId === 'subscriptionId';
+        <section class="cabinet-content" aria-labelledby="section-title">
+          <div class="cabinet-section-heading">
+            <h2 id="section-title">{{ section.title }}</h2>
+
+            @if (section.editableId && !editor()) {
+              <button type="button" class="add-record-button"
+                      [disabled]="isSubscriptions && cancellingSubscription()" (click)="addRecord()">
+                {{ addLabels[section.editableId] }}
+              </button>
+            }
+
+            @if (section.profile && rows().length > 0 && !editor()) {
+              <button type="button" class="add-record-button" (click)="openProfileEditor()">
+                Редактировать профиль
+              </button>
+            }
+
+            @if (section.cardView === 'subscriptions') {
+              <div class="view-switch" role="group" aria-label="Вид абонементов">
+                <button type="button" [attr.aria-pressed]="subscriptionView() === 'cards'"
+                        (click)="subscriptionView.set('cards')">
+                  Карточки
+                </button>
+                <button type="button" [attr.aria-pressed]="subscriptionView() === 'table'"
+                        (click)="subscriptionView.set('table')">
+                  Таблица
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (editor(); as form) {
+            @if (form.idField === 'teamId') {
+              <app-team-form
+                [team]="form.record"
+                (saved)="reloadEditableSection()"
+                (deleted)="reloadEditableSection()"
+                (cancelled)="editor.set(null)"
+              />
+            } @else if (form.idField === 'teacherId') {
+              <app-teacher-form
+                [teacher]="form.record"
+                [ownProfile]="section.profile === true"
+                (changed)="reloadEditableSection()"
+                (cancelled)="editor.set(null)"
+              />
+            } @else if (form.idField === 'studentId') {
+              <app-student-form
+                [student]="form.record"
+                [ownProfile]="section.profile === true"
+                (changed)="reloadEditableSection()"
+                (cancelled)="editor.set(null)"
+              />
+            } @else if (form.idField === 'tariffId') {
+              <app-tariff-form
+                [tariff]="form.record"
+                (changed)="reloadEditableSection()"
+                (cancelled)="editor.set(null)"
+              />
+            } @else if (form.idField === 'userId') {
+              <app-account-form
+                [account]="form.record"
+                (changed)="reloadEditableSection()"
+                (cancelled)="editor.set(null)"
+              />
+            } @else {
+              <app-subscription-form
+                [forStudent]="section.cardView === 'subscriptions'"
+                (changed)="reloadEditableSection()"
+                (closed)="editor.set(null)"
+              />
+            }
+          }
+
+          @if (isSubscriptions && cancellingSubscription()) {
+            <p role="status">Отменяем абонемент…</p>
+          }
+          @if (subscriptionActionError(); as message) {
+            <p role="alert">{{ message }}</p>
+          }
+
+          @if (loading()) {
+            <p role="status">Загружаем данные…</p>
+          } @else if (errorMessage()) {
+            <p role="alert">{{ errorMessage() }}</p>
+          } @else if (rows().length === 0) {
+            <p>Пока нет записей.</p>
+          } @else if (section.profile) {
+            @if (!editor() && rows()[0]; as profile) {
+              <dl class="profile-fields">
+                @for (column of section.columns; track column[0]) {
+                  <div>
+                    <dt>{{ column[1] }}</dt>
+                    <dd>
+                      @if (column[2] === 'date') {
+                        {{ (dateValue(profile, column[0]) | date:'dd.MM.yyyy') ?? '—' }}
+                      } @else {
+                        {{ displayValue(profile, column[0]) }}
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
+          } @else if (section.cardView === 'subscriptions' && subscriptionView() === 'cards') {
+              <div class="subscription-grid">
+                @for (card of subscriptionCards(); track card.id) {
+                  <app-data-card
+                    [heading]="card.heading"
+                    [fields]="card.fields"
+                    [status]="card.status"
+                    [details]="card.details"
+                  >
+                    @if (card.id !== null && cancellableSubscriptionIds().has(card.id)) {
+                      <button type="button" class="subscription-cancel-button"
+                              [disabled]="editor() !== null || cancellingSubscription()"
+                              [attr.aria-label]="'Отменить абонемент в команду «' + card.heading + '»'"
+                              (click)="editRecord(card.id)">
+                        Отменить абонемент
+                      </button>
+                    }
+                  </app-data-card>
+                }
+              </div>
+            } @else {
+              <app-data-table
+                [rows]="tableRows()"
+                [columns]="section.columns"
+                [editable]="section.editableId !== undefined || section.showTeamMembers === true"
+                [editLabel]="section.editLabel ?? 'Редактировать'"
+                [editDisabled]="editor() !== null || (isSubscriptions && cancellingSubscription())"
+                [editIds]="isSubscriptions ? cancellableSubscriptionIds() : null"
+                [dangerAction]="isSubscriptions"
+                (rowEdit)="editRecord($event)"
+              />
+            }
+            @if (teamRoster(); as roster) {
+              <section aria-labelledby="team-roster-title">
+                <div class="cabinet-section-heading">
+                  <h3 id="team-roster-title">Состав команды «{{ roster.name }}»</h3>
+                  <button type="button" class="add-record-button" (click)="closeTeamRoster()">
+                    Закрыть
+                  </button>
+                </div>
+
+                @if (roster.error) {
+                  <p role="alert">{{ roster.error }}</p>
+                } @else if (roster.rows; as members) {
+                  @if (members.length > 0) {
+                    <app-data-table [rows]="members" [columns]="rosterColumns" />
+                  } @else {
+                    <p>В команде пока нет учеников с действующим абонементом.</p>
+                  }
+                } @else {
+                  <p role="status">Загружаем состав команды…</p>
+                }
+              </section>
+            }
+        </section>
+      }
+    </div>
+  </section>
+}

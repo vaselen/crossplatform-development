@@ -1,0 +1,25 @@
+<article class="data-card">
+  <h3>{{ heading() }}</h3>
+
+  @for (field of fields(); track $index) {
+    <p>{{ field.label }}: {{ field.value }}</p>
+  }
+
+  @if (status(); as badge) {
+    <p class="card-status" [class.pink]="badge.tone === 'pink'">{{ badge.text }}</p>
+  }
+
+  @if (details().length > 0) {
+    <details class="card-details">
+      <summary>
+        <span class="details-closed">Подробнее</span>
+        <span class="details-open">Свернуть</span>
+      </summary>
+
+      @for (field of details(); track $index) {
+        <p>{{ field.label }}: {{ field.value }}</p>
+      }
+    </details>
+  }
+  <ng-content></ng-content>
+</article>

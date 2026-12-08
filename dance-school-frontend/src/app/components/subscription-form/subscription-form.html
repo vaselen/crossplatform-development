@@ -1,0 +1,64 @@
+<form #form="ngForm" (ngSubmit)="purchase(form)">
+  <app-edit-form
+    title="Новый абонемент"
+    [pendingAction]="pendingAction()"
+    saveLabel="Оформить"
+    [saveDisabled]="form.invalid === true || purchaseUnavailable"
+    [errorMessage]="errorMessage()"
+    (cancelled)="closed.emit()"
+  >
+    @if (loading()) {
+      <p role="status">Загружаем команды и тарифы…</p>
+    } @else {
+      <fieldset class="edit-form-fields" [disabled]="pendingAction() !== null">
+        <label>
+          Команда
+          <select class="styled-select" name="teamId" required [ngModel]="teamId"
+                  (ngModelChange)="selectTeam($event)">
+            <option [ngValue]="null">Выберите команду</option>
+            @for (team of teams(); track team.teamId) {
+              <option [ngValue]="team.teamId">{{ team.name }} · свободных мест: {{ team.freeSlots }}</option>
+            }
+          </select>
+        </label>
+
+        @if (!forStudent()) {
+          <label>
+            Ученик
+            <select class="styled-select" name="studentId" required [(ngModel)]="studentId"
+                    [disabled]="teamId === null || loadingStudents() || students().length === 0">
+              <option [ngValue]="null" disabled hidden>Выберите ученика</option>
+              @for (student of students(); track student.studentId) {
+                <option [ngValue]="student.studentId">
+                  {{ student.lastName }} {{ student.firstName }} {{ student.middleName }} · возраст: {{ student.age }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+
+        <label>
+          Тариф
+          <select class="styled-select" name="tariffId" required [(ngModel)]="tariffId">
+            <option [ngValue]="null" disabled hidden>Выберите тариф</option>
+            @for (tariff of tariffs(); track tariff.tariffId) {
+              <option [ngValue]="tariff.tariffId">{{ tariff.durationDays }} дн. · цена: {{ tariff.price }}</option>
+            }
+          </select>
+        </label>
+      </fieldset>
+
+      @if (loadingStudents()) {
+        <p role="status">Загружаем подходящих учеников…</p>
+      } @else if (!errorMessage()) {
+        @if (teams().length === 0) {
+          <p>Нет команд со свободными местами.</p>
+        } @else if (tariffs().length === 0) {
+          <p>Нет действующих тарифов.</p>
+        } @else if (!forStudent() && teamId !== null && students().length === 0) {
+          <p>Для выбранной команды нет подходящих учеников.</p>
+        }
+      }
+    }
+  </app-edit-form>
+</form>

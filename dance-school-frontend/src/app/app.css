@@ -1,0 +1,79 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-header {
+  background: white;
+  border-bottom: 1px solid var(--lavender);
+}
+
+.header-content,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-content {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 72px;
+  padding-block: 12px;
+}
+
+.brand {
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header nav a {
+  color: var(--purple);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+.site-header nav a.active-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-main {
+  flex: 1;
+  padding-block: 24px 48px;
+}
+
+.site-footer {
+  padding-block: 20px;
+  background: var(--lavender);
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.site-header nav .login-link {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--purple);
+  color: white;
+}
+
+.site-header nav .login-link:hover {
+  background: #522b6f;
+  text-decoration: none;
+}
+
+.site-header button.login-link {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
